@@ -1,0 +1,51 @@
+{
+  "case": "development_r0.02_s0.8_seed940",
+  "definition": "Probability of nearest-mean region 2, not latent mixture membership",
+  "reference_rare_region_probability": 0.06626,
+  "reference_wilson_95": [
+    0.06411288423440023,
+    0.06847376086848322
+  ],
+  "latent_rare_weight": 0.02,
+  "runs": [
+    {
+      "score_evaluations": 8,
+      "schedule": "uniform",
+      "rare_region_probability": 0.2024,
+      "rare_region_error": 0.13613999999999998,
+      "generated_wilson_95": [
+        0.1914933908228418,
+        0.21376356215504624
+      ],
+      "mean_error_l2": 0.03062286301976864,
+      "covariance_error_frobenius": 0.7810075221927287,
+      "finite_samples": true
+    },
+    {
+      "score_evaluations": 16,
+      "schedule": "uniform",
+      "rare_region_probability": 0.1758,
+      "rare_region_error": 0.10954000000000001,
+      "generated_wilson_95": [
+        0.16549893520986658,
+        0.18659886101134077
+      ],
+      "mean_error_l2": 0.025831475388408773,
+      "covariance_error_frobenius": 0.3758477441878168,
+      "finite_samples": true
+    },
+    {
+      "score_evaluations": 32,
+      "schedule": "uniform",
+      "rare_region_probability": 0.14,
+      "rare_region_error": 0.07374000000000001,
+      "generated_wilson_95": [
+        0.13065811398012073,
+        0.1498946517189374
+      ],
+      "mean_error_l2": 0.022634207503123564,
+      "covariance_error_frobenius": 0.17640179634850914,
+      "finite_samples": true
+    }
+  ]
+}
