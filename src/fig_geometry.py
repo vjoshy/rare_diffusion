@@ -7,8 +7,8 @@ the rare region are visible. Reads no data files.
 Outputs results/fig_geometry.pdf and results/fig_geometry.png.
 
 Usage:
-  python fig_geometry.py               # rare weight 8%
-  python fig_geometry.py --weight 0.02
+  python -m src.fig_geometry               # rare weight 8%
+  python -m src.fig_geometry --weight 0.02
 """
 from pathlib import Path
 import argparse
@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
 from src.starter import rare_region
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent  # project root (scripts live in src/)
 SD = 0.35
 COMMON, RARE = '#257de0', '#f47230'   # reference palette slots 1 and 2
 INK, INK2 = '#191919', '#666666'

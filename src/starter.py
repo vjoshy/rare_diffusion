@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,json
 import numpy as np
 from scipy.special import logsumexp
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parent.parent  # project root (scripts live in src/)
 
 # exact score of 2D gaussian mixture
 def score(x,v,means,weights,base_variance):
@@ -36,7 +36,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--case',default='development_r0.02_s0.8_seed940') # which experiment to run
     p.add_argument('--steps',type=int,nargs='+',default=[8,16,32]) # number of steps
-    p.add_argument('--output',default='results.json') 
+    p.add_argument('--output',default=str(ROOT/'results'/'results.json')) 
     p.add_argument('--schedule',choices=['uniform','quadratic'],default='uniform') # step schedule
     p.add_argument('--quick',action='store_true')
     a=p.parse_args()

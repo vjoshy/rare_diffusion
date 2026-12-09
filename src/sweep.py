@@ -20,16 +20,16 @@ Outputs:
   results/anchor_check.csv       (--anchor-check) is the anchor converged?
 
 Usage:
-  python sweep.py                       # default grid
-  python sweep.py --steps 4 8 16 1024   # custom step counts
-  python sweep.py --anchor-check        # also test 512 vs 1024 (and 2048) on the same points
+  python -m src.sweep                       # default grid
+  python -m src.sweep --steps 4 8 16 1024   # custom step counts
+  python -m src.sweep --anchor-check        # also test 512 vs 1024 (and 2048) on the same points
 """
 from pathlib import Path
 import argparse, csv, json
 import numpy as np
 from src.starter import sample, rare_region, wilson
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent  # project root (scripts live in src/)
 SCHEDULES = {
     'uniform':   lambda u: u,
     'quadratic': lambda u: u ** 2,

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import numpy as np
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parent.parent  # project root (scripts live in src/)
 
 def draw(rng,n,means,weights,variance):
     component=rng.choice(len(weights),size=n,p=weights)
@@ -16,7 +16,9 @@ def main():
       for seed in [940,941,942]:
         rng=np.random.default_rng(np.random.SeedSequence([seed,int(rarity*1000),int(separation*10),int(split=='final')]))
         means=np.array([[-separation,0.],[separation,0.],[0.,separation]])
-        weights=np.array([(1-rarity)/2,(1-rarity)/2,rarity]);basevar=.35**2;terminalvar=16.
+        weights=np.array([(1-rarity)/2,(1-rarity)/2,rarity])
+        basevar=.35**2
+        terminalvar=16.
         name=f'{split}_r{rarity:.2f}_s{separation:.1f}_seed{seed}'
         np.savez_compressed(ROOT/'data'/split/f'{name}.npz',means=means,weights=weights,
             base_variance=np.array(basevar),terminal_variance=np.array(terminalvar),
