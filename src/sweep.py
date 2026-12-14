@@ -30,9 +30,15 @@ import numpy as np
 from src.starter import sample, rare_region, wilson
 
 ROOT = Path(__file__).resolve().parent.parent  # project root (scripts live in src/)
+# SCHEDULES = {
+#     'uniform':   lambda u: u,
+#     'quadratic': lambda u: u ** 2,
+# }
 SCHEDULES = {
     'uniform':   lambda u: u,
-    'quadratic': lambda u: u ** 2,
+    'quadratic': lambda u: u**2,
+    'cubic':     lambda u: u**3,
+    'quartic':   lambda u: u**4,
 }
 
 
