@@ -15,7 +15,8 @@ SAMPLERS = {
 }
 
 budgets = [4, 8, 16, 32, 64, 128]
-schedules = ['uniform', 'quadratic']
+# schedules = ['uniform', 'quadratic']
+schedules = ['custom']
 # colors = ['blue', 'red', 'green', 'purple', 'orange']
 colors = ['blue', 'purple', 'orange']
 
@@ -51,11 +52,22 @@ for c in cases:
             for budget in budgets:
 
                 steps = budget // calls
-                u = np.linspace(1, 0, steps + 1)
+                # u = np.linspace(1, 0, steps + 1)
 
-                grid = float(d['terminal_variance']) * (
-                    u if schedule == 'uniform' else u**2
-                )
+                # grid = float(d['terminal_variance']) * (
+                #     u if schedule == 'uniform' else u**2
+                # )
+                # Allocate approximately 75% of steps between noise levels 2 and 0
+                low_steps = min(steps-1, max(1, int(0.80*steps)))
+                high_steps = steps - low_steps
+
+                high_grid = np.linspace(float(d['terminal_variance']), 2, high_steps + 1)
+                # low_grid = np.linspace(2, 0, low_steps + 1)
+
+                # apply quadratic spacing within this low grid
+                low_grid = 2 * np.linspace(1, 0, low_steps + 1)**2
+
+                grid = np.concatenate([high_grid, low_grid[1:]])
 
                 gen = sampler(
                     d['terminal'], grid, d['means'],
@@ -75,7 +87,8 @@ for c in cases:
                     'wasserstein': distance
                 })
 # out = ROOT/'results'/'wasserstein_tests'
-out = ROOT/'results'/'wasserstein_euler_ddim_dpm'
+# out = ROOT/'results'/'wasserstein_euler_ddim_dpm'
+out = ROOT/'results'/'wasserstein_custom_schedule'
 out.mkdir(parents=True, exist_ok=True)
 
 with open(out/'wasserstein.csv', 'w', newline='') as f:
