@@ -101,6 +101,10 @@ def sha(p):
 
 
 def main():
+    import sys
+    if (OUT / 'frozen_settings.json').exists() and '--force' not in sys.argv:
+        sys.exit('results/frozen_settings.json exists (and may carry E5/E6 amendments); refusing to overwrite. '
+                 'Pass --force only if you intend to redo the freeze.')
     z, cases = load()
     res = bootstrap(z, cases, np.random.default_rng(20261217))
     w2 = sliced_w2()

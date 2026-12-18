@@ -168,18 +168,64 @@
     "primary": "|P_hat(0) - P(0)| with closed-form P(0); paired difference vs logvar with the same terminal-index bootstrap (2,000 reps); report per case, per seed and pooled",
     "secondary": [
       "signed Delta(0)",
-      "paired error vs RK4 anchor (log grid, 256 steps)",
+      "paired error vs RK4 anchor (classical RK4, quadratic grid, 512 steps = 2,048 score evaluations; the E4 anchor)",
       "sliced W2 vs anchor endpoints",
       "covariance error vs reference"
     ],
-    "note": "E5 (distance to reference) and E6 (predicted failure condition) must be added to this file BEFORE any script reads data/final."
+    "global_quality": {
+      "measures": [
+        "energy distance to reference (unbiased U-statistic)",
+        "MMD^2 to reference, Gaussian kernel, h = 0.35 (unbiased)"
+      ],
+      "reference": "first 20,000 reference points of each final file",
+      "noise_floor": "20 exact samples of n = 5,000 from the true mixture, RNG SeedSequence([seed, 55, int(1000 r), int(10 s)]); report mean and 95th percentile; excess = distance - floor mean",
+      "comparisons": "frozen schedule vs logvar and vs quadratic, pooled over samplers, seeds and N in 4..32; relative change of mean excess (ratio of means)",
+      "code": "src/quality.py (run with the final split in place of dev_cases)"
+    },
+    "preregistered_predictions": {
+      "document": "results/e6_preregistration.md",
+      "document_sha256": "7360862a8412396267688af0af2877690562704e8e2b2dbacd919a3a69242ef2",
+      "numbers": "results/e6_predictions.csv",
+      "numbers_sha256": "a50ccfd50a8cbb7d08b13a0c94a6386df659996e84fbe9f5fba57eb7c1be6ddc",
+      "summary": {
+        "P1": "Euler over-represents the rare region: no cell with measured < 0 and z < -2 (both cases)",
+        "P2": "(0.04, 1.4) Euler: measured - pred_width in [-0.010, +0.035] in >= 46/48 cells",
+        "P3": "(0.01, 2.8) Euler, failure boundary: measured > pred_width + 2 SE in >= half of cells with N <= 16",
+        "P4": "DDIM/DPM: |measured - pred_last| <= 0.020 at (0.04, 1.4) and <= 0.010 at (0.01, 2.8), >= 46/48 cells per sampler",
+        "P5": "(0.01, 2.8) DDIM/DPM, safe condition: quadratic/logvar/prob_a0.75 at N >= 8 have |measured| <= 0.002 in every cell",
+        "P6a": "frozen alpha not worse than logvar: primary CI lower bound <= 0, every sampler, both cases",
+        "P6b": "(0.04, 1.4) Euler: frozen alpha improves on logvar (primary CI upper bound < 0); width model predicts no gain",
+        "P6c": "(0.01, 2.8): no detectable difference vs logvar (CI includes 0), all samplers",
+        "P7a": "pooled mean excess (energy and MMD) of frozen alpha at most 10% above logvar, both cases",
+        "P7b": "(0.04, 1.4) Euler: frozen alpha energy excess higher than logvar (expected cost)",
+        "P7c": "RK4 anchor below the floor 95th percentile in all 6 final files"
+      },
+      "reporting": "every prediction reported pass/fail with numbers; no setting changed after data/final is opened"
+    }
   },
   "code_sha256": {
     "src/prob_alloc.py": "f2970760a275922036494cc38468cb31c539b73b9aadf3bdf478f84479817dc5",
     "src/samplers.py": "1d3ce6b189dc8e6ab1ccc8d2199400c4f670727daf98879cc6793d87e7c52bf4",
     "src/starter.py": "919da220f8e12a7258e937a11333d516c16d597ca5f5372b5e1e7cf4429f8409",
     "src/prob_alloc_experiment.py": "6a9a84765dbf234642c278ca6bdb596dcab668c78aac519a693e262e5ce17dfb",
-    "src/freeze_alpha.py": "91279b7332b776c93c73ec4ffc7955f1fadd484a03a5639cd83f46ef5bc5d768"
+    "src/freeze_alpha.py": "d354cd86a78785c4556626f94f2ea807e161fda1560b3cd4fddd4d6b64584c43",
+    "src/quality.py": "040f7b0e353831be7dd85f76ee87e30a085618e5f4b8420df67f7db35b2f0f70",
+    "src/e6_predictions.py": "4792475ac4871f35da77b501d8fad52ad8c0af6dbf4880d0a47ffb4ede36dd50",
+    "src/mechanism.py": "946e0eecf7960d99c6e2c17b77be02c83bae255c2124109a8ce8cb1607b3ea75"
   },
-  "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40"
+  "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40",
+  "amendments": [
+    {
+      "date": "2026-12-18",
+      "git_head_before": "d0138cdf2362e7dcdaadb8ccf057da88d7c526ba",
+      "changes": [
+        "added E5 overall-quality measures (final_protocol.global_quality)",
+        "added E6 preregistered predictions P1-P7 (final_protocol.preregistered_predictions)",
+        "corrected anchor description in final_protocol.secondary (was the E3 anchor; E4 uses RK4 quadratic 512)",
+        "src/freeze_alpha.py: added a guard against overwriting this file (decision logic unchanged); checksum refreshed"
+      ],
+      "unchanged": "alpha, decision rule and development_result are as frozen by src/freeze_alpha.py",
+      "data_final_read": false
+    }
+  ]
 }
