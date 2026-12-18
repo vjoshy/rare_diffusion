@@ -1,0 +1,185 @@
+{
+  "frozen_on": "2026-12-18",
+  "alpha": 0.75,
+  "schedule_name": "prob_a0.75",
+  "decision_rule": "(written before running this script; implements Section 6 \"",
+  "development_result": {
+    "alpha=0": {
+      "euler": {
+        "mean": 0.007183333333333334,
+        "lo": 0.006739721611206465,
+        "hi": 0.007544815429099328,
+        "abs_paired": 0.04012083333333333
+      },
+      "ddim": {
+        "mean": -0.001824863835456221,
+        "lo": -0.002474502880343429,
+        "hi": -0.0005347390120772668,
+        "abs_paired": 0.0031749999999999994
+      },
+      "dpm": {
+        "mean": -0.0026969391049087577,
+        "lo": -0.0032562746958171903,
+        "hi": -0.001178107084098789,
+        "abs_paired": 0.003195833333333332
+      },
+      "all": {
+        "mean": 0.0008871767976561186,
+        "lo": 0.00048463732869396517,
+        "hi": 0.0018131380051146168,
+        "abs_paired": 0.015497222222222221
+      },
+      "sliced_w2": 0.15708422150974244,
+      "eligible": false
+    },
+    "alpha=0.25": {
+      "euler": {
+        "mean": 0.0011625000000000001,
+        "lo": 0.0009000000000000157,
+        "hi": 0.0014000000000000152,
+        "abs_paired": 0.0341
+      },
+      "ddim": {
+        "mean": -0.0014622329930323629,
+        "lo": -0.00171615344278229,
+        "hi": -0.0006300883999611211,
+        "abs_paired": 0.0038125
+      },
+      "dpm": {
+        "mean": -0.001723109923091217,
+        "lo": -0.0019550260560770886,
+        "hi": -0.0009050521395590766,
+        "abs_paired": 0.004258333333333333
+      },
+      "all": {
+        "mean": -0.0006742809720411934,
+        "lo": -0.0008311317248019006,
+        "hi": -0.0001377266765460824,
+        "abs_paired": 0.014056944444444445
+      },
+      "sliced_w2": 0.12788772148995417,
+      "eligible": false
+    },
+    "alpha=0.5": {
+      "euler": {
+        "mean": -0.0011208333333333337,
+        "lo": -0.0013084375000000203,
+        "hi": -0.0009125000000000118,
+        "abs_paired": 0.03181666666666667
+      },
+      "ddim": {
+        "mean": -0.0009535111610115173,
+        "lo": -0.0010906552038391676,
+        "hi": -0.0004225471178959771,
+        "abs_paired": 0.004383333333333333
+      },
+      "dpm": {
+        "mean": -0.0009758440867277092,
+        "lo": -0.0011656573647500362,
+        "hi": -0.0005587153906142328,
+        "abs_paired": 0.005041666666666666
+      },
+      "all": {
+        "mean": -0.0010167295270241867,
+        "lo": -0.0011095222107630834,
+        "hi": -0.0007107448398098972,
+        "abs_paired": 0.013747222222222223
+      },
+      "sliced_w2": 0.11058228460645651,
+      "eligible": false
+    },
+    "alpha=0.75": {
+      "euler": {
+        "mean": -0.0013874999999999988,
+        "lo": -0.0015375000000000198,
+        "hi": -0.001220833333333354,
+        "abs_paired": 0.03155
+      },
+      "ddim": {
+        "mean": -0.000505856825960497,
+        "lo": -0.000624426294105119,
+        "hi": -0.00018785268611174418,
+        "abs_paired": 0.004804166666666666
+      },
+      "dpm": {
+        "mean": -0.00030917742006104275,
+        "lo": -0.00044999999999999923,
+        "hi": -0.00012911941474394543,
+        "abs_paired": 0.005799999999999999
+      },
+      "all": {
+        "mean": -0.0007341780820071795,
+        "lo": -0.000803106124377461,
+        "hi": -0.0005767678466488423,
+        "abs_paired": 0.01405138888888889
+      },
+      "sliced_w2": 0.10206519585908924,
+      "eligible": true
+    },
+    "alpha=1": {
+      "euler": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.0329375
+      },
+      "ddim": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.0053750000000000004
+      },
+      "dpm": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.006041666666666665
+      },
+      "all": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.014784722222222222
+      },
+      "sliced_w2": 0.10060254323402375,
+      "eligible": true
+    }
+  },
+  "final_protocol": {
+    "cases": "data/final: (r, s) = (0.04, 1.4) and (0.01, 2.8), seeds 940-942, all 6 files",
+    "schedules": [
+      "uniform",
+      "quadratic",
+      "logvar",
+      "prob_a0.75"
+    ],
+    "samplers": [
+      "euler",
+      "ddim",
+      "dpm"
+    ],
+    "steps": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "nfe": "1 score evaluation per step; grid costs 0 evaluations",
+    "primary": "|P_hat(0) - P(0)| with closed-form P(0); paired difference vs logvar with the same terminal-index bootstrap (2,000 reps); report per case, per seed and pooled",
+    "secondary": [
+      "signed Delta(0)",
+      "paired error vs RK4 anchor (log grid, 256 steps)",
+      "sliced W2 vs anchor endpoints",
+      "covariance error vs reference"
+    ],
+    "note": "E5 (distance to reference) and E6 (predicted failure condition) must be added to this file BEFORE any script reads data/final."
+  },
+  "code_sha256": {
+    "src/prob_alloc.py": "f2970760a275922036494cc38468cb31c539b73b9aadf3bdf478f84479817dc5",
+    "src/samplers.py": "1d3ce6b189dc8e6ab1ccc8d2199400c4f670727daf98879cc6793d87e7c52bf4",
+    "src/starter.py": "919da220f8e12a7258e937a11333d516c16d597ca5f5372b5e1e7cf4429f8409",
+    "src/prob_alloc_experiment.py": "6a9a84765dbf234642c278ca6bdb596dcab668c78aac519a693e262e5ce17dfb",
+    "src/freeze_alpha.py": "91279b7332b776c93c73ec4ffc7955f1fadd484a03a5639cd83f46ef5bc5d768"
+  },
+  "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40"
+}
