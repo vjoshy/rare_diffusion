@@ -124,41 +124,52 @@ def anchor_check(cases, schedules, path, levels=(512, 1024, 2048)):
     return rows
 
 
-def plot(rows, path, ykey='error', sekey='se_diff', ylabel='generated − reference',
-         title='Exact-score rare-region frequency error, development cases (bars: 95% CI of difference)'):
+def plot(rows, path, ykey='error', sekey='se_diff', ylabel='generated − reference'):
+    """One panel per (weight, separation); one line per seed and schedule, bars = 95% CI. No in-figure title:
+    captions belong in the report. Colours / line styles match the other report figures."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
+    INK, INK2, GRID = '#191919', '#666666', '#e6e6e6'
+    style = {'uniform': ('#f2a600', ':', '^'), 'quadratic': ('#00b894', '--', 's')}
     weights = sorted({r['rare_weight'] for r in rows})
     seps = sorted({r['separation'] for r in rows})
-    fig, axes = plt.subplots(len(weights), len(seps), figsize=(5 * len(seps), 3.8 * len(weights)),
+    fig, axes = plt.subplots(len(weights), len(seps), figsize=(5 * len(seps), 3.6 * len(weights)),
                              sharex=True, squeeze=False)
-    colors = {'uniform': '#1f6feb', 'quadratic': '#d1242f'}
     for i, w in enumerate(weights):
         for j, s in enumerate(seps):
             ax = axes[i, j]
+            for sp in ('top', 'right'):
+                ax.spines[sp].set_visible(False)
+            for sp in ('left', 'bottom'):
+                ax.spines[sp].set_color(INK2)
+            ax.tick_params(colors=INK2, labelsize=8)
+            ax.grid(True, color=GRID, lw=.6)
+            ax.set_axisbelow(True)
             cell = [r for r in rows if r['rare_weight'] == w and r['separation'] == s]
-            for sched in colors:
+            first_seed = min(r['seed'] for r in cell)
+            for sched, (col, ls, mk) in style.items():
                 for seed in sorted({r['seed'] for r in cell}):
                     pts = sorted((r['steps'], r[ykey], r[sekey]) for r in cell
                                  if r['schedule'] == sched and r['seed'] == seed)
                     if not pts:
                         continue
                     x, y, se = map(np.array, zip(*pts))
-                    ax.errorbar(x, y, yerr=1.96 * se, color=colors[sched], alpha=.7, marker='o',
-                                ms=3, lw=1, capsize=2,
-                                label=sched if seed == min(r['seed'] for r in cell) else None)
+                    ax.errorbar(x, y, yerr=1.96 * se, color=col, ls=ls, marker=mk, ms=3.5, lw=1.4, alpha=.8,
+                                elinewidth=1, capsize=0, label=sched if seed == first_seed else None, zorder=3)
             ref_p = np.mean([r['ref_prob'] for r in cell])
-            ax.axhline(0, color='k', lw=.8)
+            ax.axhline(0, color=INK2, lw=.8)
             ax.set_xscale('log', base=2)
-            ax.set_title(f'weight {w:.0%}, separation {s}  (ref P(rare region) ≈ {ref_p:.3f})', fontsize=10)
-            ax.set_xlabel('score evaluations (Euler steps)')
-            ax.set_ylabel(ylabel)
-            ax.legend(fontsize=8)
-    fig.suptitle(title)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
+            ax.set_title(f'r = {w:g}, s = {s:g}  ·  reference P ≈ {ref_p:.3f}', fontsize=9, color=INK, loc='left')
+            if i == len(weights) - 1:
+                ax.set_xlabel('score evaluations (Euler steps)', fontsize=8, color=INK2)
+            if j == 0:
+                ax.set_ylabel(ylabel, fontsize=8, color=INK2)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc='upper center', ncol=len(h), frameon=False, fontsize=9, bbox_to_anchor=(.5, 1.03))
+    fig.tight_layout(rect=(0, 0, 1, .97))
+    fig.savefig(path, dpi=160, bbox_inches='tight')
     plt.close(fig)
 
 
@@ -197,7 +208,19 @@ def main():
     p.add_argument('--anchor-schedule', choices=list(SCHEDULES), default='quadratic')
     p.add_argument('--anchor-check', action='store_true',
                    help='also compare 512/1024/2048-step solves on the same points')
+    p.add_argument('--plots-only', action='store_true', help='redraw figures from results/sweep_dev.csv')
     a = p.parse_args()
+    if a.plots_only:
+        with open(ROOT / a.outdir / 'sweep_dev.csv') as f:
+            rows = [{k: (v if k in ('case', 'schedule', 'finite') else float(v)) for k, v in r.items()}
+                    for r in csv.DictReader(f)]
+        for r in rows:
+            r['steps'], r['seed'] = int(r['steps']), int(r['seed'])
+        plot(rows, ROOT / a.outdir / 'sweep_dev.png')
+        plot(rows, ROOT / a.outdir / 'sweep_dev_paired.png', ykey='paired_error', sekey='paired_se',
+             ylabel=f'generated − {a.anchor_schedule} {a.anchor_steps}-step anchor')
+        print(f"wrote {ROOT / a.outdir / 'sweep_dev.png'} and sweep_dev_paired.png")
+        return
 
     cases = [c for c in json.loads((ROOT / 'data/manifest.json').read_text())['cases']
              if c['split'] == 'development']
@@ -223,9 +246,7 @@ def main():
         plot(rows, out / 'sweep_dev.png')
         print(f"wrote {out / 'sweep_dev.png'}")
         plot(rows, out / 'sweep_dev_paired.png', ykey='paired_error', sekey='paired_se',
-             ylabel=f'generated − {a.anchor_schedule} {a.anchor_steps}-step anchor',
-             title=f'Paired discretization error vs {a.anchor_steps}-step {a.anchor_schedule} '
-                   'solve from the same terminal points (bars: 95% CI)')
+             ylabel=f'generated − {a.anchor_schedule} {a.anchor_steps}-step anchor')
         print(f"wrote {out / 'sweep_dev_paired.png'}")
     except ImportError:
         print('matplotlib not installed; skipped plot (pip install matplotlib)')
