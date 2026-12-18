@@ -201,7 +201,9 @@
         "P7c": "RK4 anchor below the floor 95th percentile in all 6 final files"
       },
       "reporting": "every prediction reported pass/fail with numbers; no setting changed after data/final is opened"
-    }
+    },
+    "analysis_script": "src/e10_final.py (only script that opens data/final outcomes; P1-P7 implemented literally)",
+    "secondary_learned_score": "DESCRIPTIVE, no pass/fail: train one network per final file from its train points with learned_score_recipe (python -m src.score_net --final), then python -m src.e10_final --learned: allocation statistic and E9-style decomposition (discretization / learning / interaction / Monte Carlo). Declared before data/final was read."
   },
   "code_sha256": {
     "src/prob_alloc.py": "f2970760a275922036494cc38468cb31c539b73b9aadf3bdf478f84479817dc5",
@@ -212,7 +214,8 @@
     "src/quality.py": "040f7b0e353831be7dd85f76ee87e30a085618e5f4b8420df67f7db35b2f0f70",
     "src/e6_predictions.py": "4792475ac4871f35da77b501d8fad52ad8c0af6dbf4880d0a47ffb4ede36dd50",
     "src/mechanism.py": "946e0eecf7960d99c6e2c17b77be02c83bae255c2124109a8ce8cb1607b3ea75",
-    "src/score_net.py": "a1a155f42cf21be95a878f78c69d75fd39b0c48b979d31ff798abf83cfb9621d"
+    "src/score_net.py": "a1a155f42cf21be95a878f78c69d75fd39b0c48b979d31ff798abf83cfb9621d",
+    "src/e10_final.py": "17db7c413a58bf653457e2073196baa7a16a01527f87d12494e140167f8db540"
   },
   "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40",
   "amendments": [
@@ -235,6 +238,16 @@
         "added learned_score_recipe (E7) and development checkpoint checksums"
       ],
       "unchanged": "alpha, decision rule, E5 measures and E6 predictions",
+      "data_final_read": false
+    },
+    {
+      "date": "2026-12-18",
+      "git_head_before": "90c66a75f29856901aca137383a5ac400d01135d",
+      "changes": [
+        "added the E10 analysis script and its checksum",
+        "declared the learned-score repeat on final files as descriptive secondary analysis"
+      ],
+      "unchanged": "alpha, decision rule, E5 measures, E6 predictions P1-P7, learned_score_recipe",
       "data_final_read": false
     }
   ],
