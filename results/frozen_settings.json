@@ -215,7 +215,7 @@
     "src/e6_predictions.py": "4792475ac4871f35da77b501d8fad52ad8c0af6dbf4880d0a47ffb4ede36dd50",
     "src/mechanism.py": "946e0eecf7960d99c6e2c17b77be02c83bae255c2124109a8ce8cb1607b3ea75",
     "src/score_net.py": "a1a155f42cf21be95a878f78c69d75fd39b0c48b979d31ff798abf83cfb9621d",
-    "src/e10_final.py": "17db7c413a58bf653457e2073196baa7a16a01527f87d12494e140167f8db540"
+    "src/e10_final.py": "f806e32be3f6aee313ad087930b2a7e32eef094a013e4c9c27b1bf4a7ec22091"
   },
   "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40",
   "amendments": [
@@ -249,6 +249,17 @@
       ],
       "unchanged": "alpha, decision rule, E5 measures, E6 predictions P1-P7, learned_score_recipe",
       "data_final_read": false
+    },
+    {
+      "date": "2026-12-18",
+      "git_head_before": "810c52aa11c15285968a9a40073925889346779c",
+      "POST_READ": true,
+      "changes": [
+        "BUG FIX in src/e10_final.py evaluate_predictions: P1 used ~ on an object-dtype finite column (~True = -2, truthy), so every cell was counted as non-finite; now cast to bool. Original output kept as results/final_predictions_v1_bug.csv and results/final_summary_v1_bug.json.",
+        "final_main.png no longer overlays the preregistered prediction lines (figure only)."
+      ],
+      "unchanged": "all rules, thresholds, predictions, settings, alpha and data; sampling is deterministic and is rerun unchanged",
+      "data_final_read": true
     }
   ],
   "learned_score_recipe": {

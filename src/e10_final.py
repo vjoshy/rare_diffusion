@@ -177,6 +177,9 @@ def evaluate_predictions(df, prim, fr, steps):
         pred[['rare_weight', 'separation', 'sampler', 'schedule', 'steps', 'pred_width', 'pred_last']],
         on=['rare_weight', 'separation', 'sampler', 'schedule', 'steps'], how='left', validate='many_to_one')
     assert g.pred_width.notna().all()
+    # BUG FIX (post-read, 2026-12-18): 'finite' is object dtype in the combined frame (anchor rows have no value),
+    # and ~ on object True gives -2 (truthy), which counted every cell as non-finite in P1. Cast to bool.
+    g['finite'] = g['finite'].astype(bool)
     g['z'] = g.paired_err / g.paired_se.where(g.paired_se > 0, np.inf)
     rows = []
 
@@ -267,22 +270,17 @@ def _style(ax):
 def fig_main(df, steps):
     import matplotlib; matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    from matplotlib.lines import Line2D
     from src.report_figures import schedules
-    pred = pd.read_csv(OUT / 'e6_predictions.csv')
     fig, axes = plt.subplots(3, 2, figsize=(10, 8.2), sharex=True, squeeze=False)
     for i, samp in enumerate(['euler', 'ddim', 'dpm']):
         for j, (r, s) in enumerate(FINAL_PAIRS):
             ax = axes[i, j]; _style(ax); ax.axhline(0, color=INK2, lw=.8)
-            pk = 'pred_width' if samp == 'euler' else 'pred_last'
             for sc, lab, col, ls, mk in schedules():
                 d = df[(df.sampler == samp) & (df.schedule == sc) & (df.rare_weight == r) & (df.separation == s)]
                 gg = d.groupby('steps').agg(m=('paired_err', 'mean'), v=('paired_se', lambda x: np.sum(x ** 2)),
                                             n=('paired_se', 'size'))
                 ax.errorbar(gg.index, gg.m, yerr=1.96 * np.sqrt(gg.v) / gg.n, color=col, ls=ls, marker=mk, ms=4,
                             lw=1.8, elinewidth=1, capsize=0, label=lab, zorder=3)
-                p = pred[(pred.sampler == samp) & (pred.schedule == sc) & (pred.rare_weight == r) & (pred.separation == s)]
-                ax.plot(p.steps, p[pk], color=col, lw=1, ls=(0, (1, 1.5)), alpha=.8, zorder=2)
             ax.set_xscale('log', base=2); ax.set_xticks(steps, [str(n) for n in steps])
             ax.set_title(f'{SAMP_TITLE[samp]}  ·  r = {r:g}, s = {s:g}', fontsize=9, loc='left')
             if j == 0:
@@ -290,8 +288,7 @@ def fig_main(df, steps):
             if i == 2:
                 ax.set_xlabel('score evaluations', fontsize=8, color=INK2)
     h, l = axes[0, 0].get_legend_handles_labels()
-    h.append(Line2D([], [], color=INK2, lw=1, ls=(0, (1, 1.5)))); l.append('preregistered prediction')
-    fig.legend(h, l, loc='upper center', ncol=5, frameon=False, fontsize=8.5, bbox_to_anchor=(.5, 1.02))
+    fig.legend(h, l, loc='upper center', ncol=4, frameon=False, fontsize=8.5, bbox_to_anchor=(.5, 1.02))
     fig.tight_layout(rect=(0, 0, 1, .97))
     fig.savefig(OUT / 'final_main.png', dpi=160, bbox_inches='tight'); plt.close(fig)
     print(f"wrote {OUT / 'final_main.png'}")
