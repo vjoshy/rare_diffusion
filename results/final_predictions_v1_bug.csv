@@ -1,0 +1,27 @@
+prediction,case,sampler,statistic,rule,value,pass
+P1,"r=0.04, s=1.4",euler,cells with measured < 0 and z < -2 (or non-finite),= 0,48.0,False
+P1,"r=0.01, s=2.8",euler,cells with measured < 0 and z < -2 (or non-finite),= 0,48.0,False
+P2,"r=0.04, s=1.4",euler,"cells with measured - pred_width in [-0.010, 0.035]",>= 46 of 48,48.0,True
+P3,"r=0.01, s=2.8",euler,cells (N <= 16) with measured > pred_width + 2 SE,>= 18 of 36,36.0,True
+P4,"r=0.04, s=1.4",ddim,cells with |measured - pred_last| <= 0.02,>= 46 of 48,48.0,True
+P4,"r=0.04, s=1.4",dpm,cells with |measured - pred_last| <= 0.02,>= 46 of 48,48.0,True
+P4,"r=0.01, s=2.8",ddim,cells with |measured - pred_last| <= 0.01,>= 46 of 48,48.0,True
+P4,"r=0.01, s=2.8",dpm,cells with |measured - pred_last| <= 0.01,>= 46 of 48,48.0,True
+P5,"r=0.01, s=2.8",ddim,cells with |measured| > 0.002 (max |measured| = 0.0020),= 0 of 27,0.0,True
+P5,"r=0.01, s=2.8",dpm,cells with |measured| > 0.002 (max |measured| = 0.0010),= 0 of 27,0.0,True
+P6a,"r=0.04, s=1.4",euler,"primary -0.00003 [-0.00023, +0.00018]: CI lower bound",<= 0,-0.00023333333333333542,True
+P6a,"r=0.04, s=1.4",ddim,"primary +0.00003 [-0.00017, +0.00023]: CI lower bound",<= 0,-0.00016666666666666682,True
+P6a,"r=0.04, s=1.4",dpm,"primary +0.00003 [-0.00018, +0.00023]: CI lower bound",<= 0,-0.00018333333333333453,True
+P6a,"r=0.01, s=2.8",euler,"primary -0.00147 [-0.00178, -0.00115]: CI lower bound",<= 0,-0.001783333333333333,True
+P6a,"r=0.01, s=2.8",ddim,"primary -0.00027 [-0.00043, -0.00007]: CI lower bound",<= 0,-0.0004333333333333336,True
+P6a,"r=0.01, s=2.8",dpm,"primary -0.00018 [-0.00027, +0.00005]: CI lower bound",<= 0,-0.00026666666666666695,True
+P6b,"r=0.04, s=1.4",euler,"primary -0.00003 [-0.00023, +0.00018]: CI upper bound",< 0,0.00018333333333333342,False
+P6c,"r=0.01, s=2.8",euler,"primary -0.00147 [-0.00178, -0.00115]: CI contains 0",lo <= 0 <= hi,-0.0014666666666666673,False
+P6c,"r=0.01, s=2.8",ddim,"primary -0.00027 [-0.00043, -0.00007]: CI contains 0",lo <= 0 <= hi,-0.00026666666666666695,False
+P6c,"r=0.01, s=2.8",dpm,"primary -0.00018 [-0.00027, +0.00005]: CI contains 0",lo <= 0 <= hi,-0.00018333208710499599,True
+P7a,"r=0.04, s=1.4",all,mean energy excess: frozen 0.009639 vs logvar 0.009198 (+4.8%),<= logvar + 10%,0.04798558647871887,True
+P7a,"r=0.04, s=1.4",all,mean mmd excess: frozen 0.013345 vs logvar 0.012614 (+5.8%),<= logvar + 10%,0.05798919903696742,True
+P7a,"r=0.01, s=2.8",all,mean energy excess: frozen 0.013150 vs logvar 0.010770 (+22.1%),<= logvar + 10%,0.22094940536864938,False
+P7a,"r=0.01, s=2.8",all,mean mmd excess: frozen 0.021665 vs logvar 0.016466 (+31.6%),<= logvar + 10%,0.31574046806071676,False
+P7b,"r=0.04, s=1.4",euler,mean energy excess: frozen 0.015628 vs logvar 0.015210,frozen > logvar,0.00041790127552772914,True
+P7c,both,rk4 anchor,files with anchor energy and MMD below the floor 95th percentile,= 6 of 6,6.0,True
