@@ -211,7 +211,8 @@
     "src/freeze_alpha.py": "d354cd86a78785c4556626f94f2ea807e161fda1560b3cd4fddd4d6b64584c43",
     "src/quality.py": "040f7b0e353831be7dd85f76ee87e30a085618e5f4b8420df67f7db35b2f0f70",
     "src/e6_predictions.py": "4792475ac4871f35da77b501d8fad52ad8c0af6dbf4880d0a47ffb4ede36dd50",
-    "src/mechanism.py": "946e0eecf7960d99c6e2c17b77be02c83bae255c2124109a8ce8cb1607b3ea75"
+    "src/mechanism.py": "946e0eecf7960d99c6e2c17b77be02c83bae255c2124109a8ce8cb1607b3ea75",
+    "src/score_net.py": "a1a155f42cf21be95a878f78c69d75fd39b0c48b979d31ff798abf83cfb9621d"
   },
   "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40",
   "amendments": [
@@ -226,6 +227,61 @@
       ],
       "unchanged": "alpha, decision rule and development_result are as frozen by src/freeze_alpha.py",
       "data_final_read": false
+    },
+    {
+      "date": "2026-12-18",
+      "git_head_before": "d3afdb444a2b2e81589c39403ecd1ae77b3a0c93",
+      "changes": [
+        "added learned_score_recipe (E7) and development checkpoint checksums"
+      ],
+      "unchanged": "alpha, decision rule, E5 measures and E6 predictions",
+      "data_final_read": false
     }
-  ]
+  ],
+  "learned_score_recipe": {
+    "code": "src/score_net.py",
+    "command_final": "python -m src.score_net --final (trains one network per final file from its train points only)",
+    "objective": "denoising score matching: x0 + sqrt(v) eps, target -eps/sqrt(v); implemented via EDM-preconditioned denoiser, score = (D - x)/v, EDM weighting",
+    "noise_levels": {
+      "training": "v log-uniform on [1e-3, 16]",
+      "v_min": 0.001,
+      "below_v_min": "network evaluated at v_min (clamp); exact-score change from clamping <= 6.2e-5 relative on development"
+    },
+    "network": {
+      "type": "MLP, SiLU",
+      "hidden": 128,
+      "layers": 4,
+      "fourier_freqs": 8,
+      "inputs": "c_in x, Fourier features of log(sigma)/4",
+      "n_params": 52226
+    },
+    "optimization": {
+      "optimizer": "Adam",
+      "lr": 0.002,
+      "lr_end": 1e-05,
+      "schedule": "cosine",
+      "steps": 30000,
+      "batch": 1024,
+      "ema": 0.999
+    },
+    "checkpoint_selection": "10% of train points held out (fixed permutation, seed = case seed); EMA checkpoint with lowest held-out loss, checked every 1000 steps with 20 fixed noise draws per point",
+    "seeds": "torch.manual_seed(case seed); generator seeded with case seed; held-out noise seeded with case seed + 1",
+    "data_used": "train array only; reference and terminal arrays are never used in training",
+    "usage": "the same checkpoint per case is used for every sampler and schedule comparison",
+    "reproducibility_note": "PyTorch CPU training is not guaranteed bit-identical across machines/thread counts; checkpoints are saved and committed",
+    "development_checkpoints": {
+      "development_r0.02_s0.8_seed940.pt": "69d9124eace33273699ed52f180b7ed707aa0b0e414a6fd8f68e4d537096e096",
+      "development_r0.02_s0.8_seed941.pt": "1713aeca513605696a4f699daa2dc4f2f67aad60ecc01b488e0ebbc21b8913e6",
+      "development_r0.02_s0.8_seed942.pt": "70c17af5da1142568a1ca0cb60812f05bac309334a3fb30e58afa50ee526f05d",
+      "development_r0.02_s2.0_seed940.pt": "7d3c6a7bb468198fede73584c3a830187d114fd520bcd8d70dd8a69b69534676",
+      "development_r0.02_s2.0_seed941.pt": "e0122a46639c72d9c83d85671f0bce4d0c720bdb03071eac631bfcca75dc90c6",
+      "development_r0.02_s2.0_seed942.pt": "153973514a1157a8a649bea34b91bd51c183468667d9e5049b301925c6fab3ef",
+      "development_r0.08_s0.8_seed940.pt": "ed51e7b944b211b91523313854d666e549809b77610071b00311f66a36434526",
+      "development_r0.08_s0.8_seed941.pt": "f930411ba010b5f28437a33313199bb70113691048d72df929a57ec8375cbf93",
+      "development_r0.08_s0.8_seed942.pt": "ace109d07cab3ab28cdd3fe718e74219d0943fcb9686d4b548f81381067bcb92",
+      "development_r0.08_s2.0_seed940.pt": "5e7a1f6b03d23407fa98a46175597cb0a58db75412355b174748db6c5b913ee8",
+      "development_r0.08_s2.0_seed941.pt": "e85b202bcf9af67e92fc10c98cef1cf9a4c717549ddca34433f3563946269246",
+      "development_r0.08_s2.0_seed942.pt": "583aabade0eac2fc415778bd589be241ef628659c5298f438dc95b7eeb61b2da"
+    }
+  }
 }
