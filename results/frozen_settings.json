@@ -1,0 +1,311 @@
+{
+  "frozen_on": "2026-12-18",
+  "alpha": 0.75,
+  "schedule_name": "prob_a0.75",
+  "decision_rule": "(written before running this script; implements Section 6 \"",
+  "development_result": {
+    "alpha=0": {
+      "euler": {
+        "mean": 0.007183333333333334,
+        "lo": 0.006739721611206465,
+        "hi": 0.007544815429099328,
+        "abs_paired": 0.04012083333333333
+      },
+      "ddim": {
+        "mean": -0.001824863835456221,
+        "lo": -0.002474502880343429,
+        "hi": -0.0005347390120772668,
+        "abs_paired": 0.0031749999999999994
+      },
+      "dpm": {
+        "mean": -0.0026969391049087577,
+        "lo": -0.0032562746958171903,
+        "hi": -0.001178107084098789,
+        "abs_paired": 0.003195833333333332
+      },
+      "all": {
+        "mean": 0.0008871767976561186,
+        "lo": 0.00048463732869396517,
+        "hi": 0.0018131380051146168,
+        "abs_paired": 0.015497222222222221
+      },
+      "sliced_w2": 0.15708422150974244,
+      "eligible": false
+    },
+    "alpha=0.25": {
+      "euler": {
+        "mean": 0.0011625000000000001,
+        "lo": 0.0009000000000000157,
+        "hi": 0.0014000000000000152,
+        "abs_paired": 0.0341
+      },
+      "ddim": {
+        "mean": -0.0014622329930323629,
+        "lo": -0.00171615344278229,
+        "hi": -0.0006300883999611211,
+        "abs_paired": 0.0038125
+      },
+      "dpm": {
+        "mean": -0.001723109923091217,
+        "lo": -0.0019550260560770886,
+        "hi": -0.0009050521395590766,
+        "abs_paired": 0.004258333333333333
+      },
+      "all": {
+        "mean": -0.0006742809720411934,
+        "lo": -0.0008311317248019006,
+        "hi": -0.0001377266765460824,
+        "abs_paired": 0.014056944444444445
+      },
+      "sliced_w2": 0.12788772148995417,
+      "eligible": false
+    },
+    "alpha=0.5": {
+      "euler": {
+        "mean": -0.0011208333333333337,
+        "lo": -0.0013084375000000203,
+        "hi": -0.0009125000000000118,
+        "abs_paired": 0.03181666666666667
+      },
+      "ddim": {
+        "mean": -0.0009535111610115173,
+        "lo": -0.0010906552038391676,
+        "hi": -0.0004225471178959771,
+        "abs_paired": 0.004383333333333333
+      },
+      "dpm": {
+        "mean": -0.0009758440867277092,
+        "lo": -0.0011656573647500362,
+        "hi": -0.0005587153906142328,
+        "abs_paired": 0.005041666666666666
+      },
+      "all": {
+        "mean": -0.0010167295270241867,
+        "lo": -0.0011095222107630834,
+        "hi": -0.0007107448398098972,
+        "abs_paired": 0.013747222222222223
+      },
+      "sliced_w2": 0.11058228460645651,
+      "eligible": false
+    },
+    "alpha=0.75": {
+      "euler": {
+        "mean": -0.0013874999999999988,
+        "lo": -0.0015375000000000198,
+        "hi": -0.001220833333333354,
+        "abs_paired": 0.03155
+      },
+      "ddim": {
+        "mean": -0.000505856825960497,
+        "lo": -0.000624426294105119,
+        "hi": -0.00018785268611174418,
+        "abs_paired": 0.004804166666666666
+      },
+      "dpm": {
+        "mean": -0.00030917742006104275,
+        "lo": -0.00044999999999999923,
+        "hi": -0.00012911941474394543,
+        "abs_paired": 0.005799999999999999
+      },
+      "all": {
+        "mean": -0.0007341780820071795,
+        "lo": -0.000803106124377461,
+        "hi": -0.0005767678466488423,
+        "abs_paired": 0.01405138888888889
+      },
+      "sliced_w2": 0.10206519585908924,
+      "eligible": true
+    },
+    "alpha=1": {
+      "euler": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.0329375
+      },
+      "ddim": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.0053750000000000004
+      },
+      "dpm": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.006041666666666665
+      },
+      "all": {
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "abs_paired": 0.014784722222222222
+      },
+      "sliced_w2": 0.10060254323402375,
+      "eligible": true
+    }
+  },
+  "final_protocol": {
+    "cases": "data/final: (r, s) = (0.04, 1.4) and (0.01, 2.8), seeds 940-942, all 6 files",
+    "schedules": [
+      "uniform",
+      "quadratic",
+      "logvar",
+      "prob_a0.75"
+    ],
+    "samplers": [
+      "euler",
+      "ddim",
+      "dpm"
+    ],
+    "steps": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "nfe": "1 score evaluation per step; grid costs 0 evaluations",
+    "primary": "|P_hat(0) - P(0)| with closed-form P(0); paired difference vs logvar with the same terminal-index bootstrap (2,000 reps); report per case, per seed and pooled",
+    "secondary": [
+      "signed Delta(0)",
+      "paired error vs RK4 anchor (classical RK4, quadratic grid, 512 steps = 2,048 score evaluations; the E4 anchor)",
+      "sliced W2 vs anchor endpoints",
+      "covariance error vs reference"
+    ],
+    "global_quality": {
+      "measures": [
+        "energy distance to reference (unbiased U-statistic)",
+        "MMD^2 to reference, Gaussian kernel, h = 0.35 (unbiased)"
+      ],
+      "reference": "first 20,000 reference points of each final file",
+      "noise_floor": "20 exact samples of n = 5,000 from the true mixture, RNG SeedSequence([seed, 55, int(1000 r), int(10 s)]); report mean and 95th percentile; excess = distance - floor mean",
+      "comparisons": "frozen schedule vs logvar and vs quadratic, pooled over samplers, seeds and N in 4..32; relative change of mean excess (ratio of means)",
+      "code": "src/quality.py (run with the final split in place of dev_cases)"
+    },
+    "preregistered_predictions": {
+      "document": "results/e6_preregistration.md",
+      "document_sha256": "7360862a8412396267688af0af2877690562704e8e2b2dbacd919a3a69242ef2",
+      "numbers": "results/e6_predictions.csv",
+      "numbers_sha256": "a50ccfd50a8cbb7d08b13a0c94a6386df659996e84fbe9f5fba57eb7c1be6ddc",
+      "summary": {
+        "P1": "Euler over-represents the rare region: no cell with measured < 0 and z < -2 (both cases)",
+        "P2": "(0.04, 1.4) Euler: measured - pred_width in [-0.010, +0.035] in >= 46/48 cells",
+        "P3": "(0.01, 2.8) Euler, failure boundary: measured > pred_width + 2 SE in >= half of cells with N <= 16",
+        "P4": "DDIM/DPM: |measured - pred_last| <= 0.020 at (0.04, 1.4) and <= 0.010 at (0.01, 2.8), >= 46/48 cells per sampler",
+        "P5": "(0.01, 2.8) DDIM/DPM, safe condition: quadratic/logvar/prob_a0.75 at N >= 8 have |measured| <= 0.002 in every cell",
+        "P6a": "frozen alpha not worse than logvar: primary CI lower bound <= 0, every sampler, both cases",
+        "P6b": "(0.04, 1.4) Euler: frozen alpha improves on logvar (primary CI upper bound < 0); width model predicts no gain",
+        "P6c": "(0.01, 2.8): no detectable difference vs logvar (CI includes 0), all samplers",
+        "P7a": "pooled mean excess (energy and MMD) of frozen alpha at most 10% above logvar, both cases",
+        "P7b": "(0.04, 1.4) Euler: frozen alpha energy excess higher than logvar (expected cost)",
+        "P7c": "RK4 anchor below the floor 95th percentile in all 6 final files"
+      },
+      "reporting": "every prediction reported pass/fail with numbers; no setting changed after data/final is opened"
+    },
+    "analysis_script": "src/e10_final.py (only script that opens data/final outcomes; P1-P7 implemented literally)",
+    "secondary_learned_score": "DESCRIPTIVE, no pass/fail: train one network per final file from its train points with learned_score_recipe (python -m src.score_net --final), then python -m src.e10_final --learned: allocation statistic and E9-style decomposition (discretization / learning / interaction / Monte Carlo). Declared before data/final was read."
+  },
+  "code_sha256": {
+    "src/prob_alloc.py": "f2970760a275922036494cc38468cb31c539b73b9aadf3bdf478f84479817dc5",
+    "src/samplers.py": "1d3ce6b189dc8e6ab1ccc8d2199400c4f670727daf98879cc6793d87e7c52bf4",
+    "src/starter.py": "919da220f8e12a7258e937a11333d516c16d597ca5f5372b5e1e7cf4429f8409",
+    "src/prob_alloc_experiment.py": "6a9a84765dbf234642c278ca6bdb596dcab668c78aac519a693e262e5ce17dfb",
+    "src/freeze_alpha.py": "d354cd86a78785c4556626f94f2ea807e161fda1560b3cd4fddd4d6b64584c43",
+    "src/quality.py": "040f7b0e353831be7dd85f76ee87e30a085618e5f4b8420df67f7db35b2f0f70",
+    "src/e6_predictions.py": "4792475ac4871f35da77b501d8fad52ad8c0af6dbf4880d0a47ffb4ede36dd50",
+    "src/mechanism.py": "946e0eecf7960d99c6e2c17b77be02c83bae255c2124109a8ce8cb1607b3ea75",
+    "src/score_net.py": "a1a155f42cf21be95a878f78c69d75fd39b0c48b979d31ff798abf83cfb9621d",
+    "src/e10_final.py": "f806e32be3f6aee313ad087930b2a7e32eef094a013e4c9c27b1bf4a7ec22091"
+  },
+  "git_head_at_freeze": "abeb406d0ed3787c900debac915afc2624871b40",
+  "amendments": [
+    {
+      "date": "2026-12-18",
+      "git_head_before": "d0138cdf2362e7dcdaadb8ccf057da88d7c526ba",
+      "changes": [
+        "added E5 overall-quality measures (final_protocol.global_quality)",
+        "added E6 preregistered predictions P1-P7 (final_protocol.preregistered_predictions)",
+        "corrected anchor description in final_protocol.secondary (was the E3 anchor; E4 uses RK4 quadratic 512)",
+        "src/freeze_alpha.py: added a guard against overwriting this file (decision logic unchanged); checksum refreshed"
+      ],
+      "unchanged": "alpha, decision rule and development_result are as frozen by src/freeze_alpha.py",
+      "data_final_read": false
+    },
+    {
+      "date": "2026-12-18",
+      "git_head_before": "d3afdb444a2b2e81589c39403ecd1ae77b3a0c93",
+      "changes": [
+        "added learned_score_recipe (E7) and development checkpoint checksums"
+      ],
+      "unchanged": "alpha, decision rule, E5 measures and E6 predictions",
+      "data_final_read": false
+    },
+    {
+      "date": "2026-12-18",
+      "git_head_before": "90c66a75f29856901aca137383a5ac400d01135d",
+      "changes": [
+        "added the E10 analysis script and its checksum",
+        "declared the learned-score repeat on final files as descriptive secondary analysis"
+      ],
+      "unchanged": "alpha, decision rule, E5 measures, E6 predictions P1-P7, learned_score_recipe",
+      "data_final_read": false
+    },
+    {
+      "date": "2026-12-18",
+      "git_head_before": "810c52aa11c15285968a9a40073925889346779c",
+      "POST_READ": true,
+      "changes": [
+        "BUG FIX in src/e10_final.py evaluate_predictions: P1 used ~ on an object-dtype finite column (~True = -2, truthy), so every cell was counted as non-finite; now cast to bool. Original output kept as results/final_predictions_v1_bug.csv and results/final_summary_v1_bug.json.",
+        "final_main.png no longer overlays the preregistered prediction lines (figure only)."
+      ],
+      "unchanged": "all rules, thresholds, predictions, settings, alpha and data; sampling is deterministic and is rerun unchanged",
+      "data_final_read": true
+    }
+  ],
+  "learned_score_recipe": {
+    "code": "src/score_net.py",
+    "command_final": "python -m src.score_net --final (trains one network per final file from its train points only)",
+    "objective": "denoising score matching: x0 + sqrt(v) eps, target -eps/sqrt(v); implemented via EDM-preconditioned denoiser, score = (D - x)/v, EDM weighting",
+    "noise_levels": {
+      "training": "v log-uniform on [1e-3, 16]",
+      "v_min": 0.001,
+      "below_v_min": "network evaluated at v_min (clamp); exact-score change from clamping <= 6.2e-5 relative on development"
+    },
+    "network": {
+      "type": "MLP, SiLU",
+      "hidden": 128,
+      "layers": 4,
+      "fourier_freqs": 8,
+      "inputs": "c_in x, Fourier features of log(sigma)/4",
+      "n_params": 52226
+    },
+    "optimization": {
+      "optimizer": "Adam",
+      "lr": 0.002,
+      "lr_end": 1e-05,
+      "schedule": "cosine",
+      "steps": 30000,
+      "batch": 1024,
+      "ema": 0.999
+    },
+    "checkpoint_selection": "10% of train points held out (fixed permutation, seed = case seed); EMA checkpoint with lowest held-out loss, checked every 1000 steps with 20 fixed noise draws per point",
+    "seeds": "torch.manual_seed(case seed); generator seeded with case seed; held-out noise seeded with case seed + 1",
+    "data_used": "train array only; reference and terminal arrays are never used in training",
+    "usage": "the same checkpoint per case is used for every sampler and schedule comparison",
+    "reproducibility_note": "PyTorch CPU training is not guaranteed bit-identical across machines/thread counts; checkpoints are saved and committed",
+    "development_checkpoints": {
+      "development_r0.02_s0.8_seed940.pt": "69d9124eace33273699ed52f180b7ed707aa0b0e414a6fd8f68e4d537096e096",
+      "development_r0.02_s0.8_seed941.pt": "1713aeca513605696a4f699daa2dc4f2f67aad60ecc01b488e0ebbc21b8913e6",
+      "development_r0.02_s0.8_seed942.pt": "70c17af5da1142568a1ca0cb60812f05bac309334a3fb30e58afa50ee526f05d",
+      "development_r0.02_s2.0_seed940.pt": "7d3c6a7bb468198fede73584c3a830187d114fd520bcd8d70dd8a69b69534676",
+      "development_r0.02_s2.0_seed941.pt": "e0122a46639c72d9c83d85671f0bce4d0c720bdb03071eac631bfcca75dc90c6",
+      "development_r0.02_s2.0_seed942.pt": "153973514a1157a8a649bea34b91bd51c183468667d9e5049b301925c6fab3ef",
+      "development_r0.08_s0.8_seed940.pt": "ed51e7b944b211b91523313854d666e549809b77610071b00311f66a36434526",
+      "development_r0.08_s0.8_seed941.pt": "f930411ba010b5f28437a33313199bb70113691048d72df929a57ec8375cbf93",
+      "development_r0.08_s0.8_seed942.pt": "ace109d07cab3ab28cdd3fe718e74219d0943fcb9686d4b548f81381067bcb92",
+      "development_r0.08_s2.0_seed940.pt": "5e7a1f6b03d23407fa98a46175597cb0a58db75412355b174748db6c5b913ee8",
+      "development_r0.08_s2.0_seed941.pt": "e85b202bcf9af67e92fc10c98cef1cf9a4c717549ddca34433f3563946269246",
+      "development_r0.08_s2.0_seed942.pt": "583aabade0eac2fc415778bd589be241ef628659c5298f438dc95b7eeb61b2da"
+    }
+  }
+}

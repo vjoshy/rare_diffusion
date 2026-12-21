@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\R}{\mathcal R}
+\newcommand{\dd}{\mathrm d}
+\title{Probability-based step allocation for rare-region sampling\\\large Derivation and implementation protocol}
+\author{STAT 940 project notes}
+\date{}
+\begin{document}
+\maketitle
+\section{Setup and exact probability}
+Consider the three-component isotropic Gaussian mixture with means
+\[
+ \mu_A=(-s,0),\quad \mu_B=(s,0),\quad \mu_R=(0,s),
+\]
+weights $(1-r)/2,(1-r)/2,r$, and base variance $b=0.35^2$ per coordinate. Added noise variance is denoted by $v\in[0,V]$, where $V=16$ in the project. Thus the component covariance at variance $v$ is $(b+v)I_2$. Here $s$ is the geometry parameter, not the score or the rare-to-common distance (which equals $\sqrt{2}s$). Write the score as $\ell_v(x)=\nabla_x\log p_v(x)$.
+
+The rare Voronoi region is $\R=\{x:x_2>|x_1|\}$. Under the orthogonal transformation $u=(x_2+x_1)/\sqrt{2}$, $w=(x_2-x_1)/\sqrt{2}$, the region is the positive quadrant. Conditional on the component, the two coordinates are independent with variance $b+v$. Define
+\[
+ z(v)=\frac{s}{\sqrt{2(b+v)}},\qquad q(v)=\Phi(z(v)),
+\]
+where $\Phi$ and $\phi$ are the standard normal CDF and density. The component-specific probabilities are $q(1-q),q(1-q),q^2$. By total probability,
+\begin{equation}\label{eq:p}
+ P(v):=\Pr_{p_v}(X\in\R)=(1-r)q(v)+(2r-1)q(v)^2.
+\end{equation}
+This is the exact benchmark, not the latent weight $r$. It uses the geometry provided by the group and assumes that the actual data files have these means, up to an isometry.
+
+\section{Probability dynamics and boundary flux}
+The additive forward diffusion satisfies $\partial_v p_v=\tfrac12\Delta_x p_v$. Differentiation under the integral and the divergence theorem yield
+\begin{align}
+ P'(v)&=\frac12\int_{\R}\Delta_x p_v(x)\,\dd x\\
+ &=-\frac12\int_{\partial\R}p_v(x)n(x)^\top\ell_v(x)\,\dd S(x),\label{eq:flux}
+\end{align}
+where $n$ is the inward unit normal. Gaussian tails justify dropping the boundary at infinity. This is the exact net probability flux per unit added variance, not a numerical error. In reverse sampling, a small decrement $h>0$ changes the exact region probability by $-hP'(v)+O(h^2)$.
+
+Differentiating \eqref{eq:p},
+\begin{align}
+ z'(v)&=-\frac{s}{2\sqrt{2}(b+v)^{3/2}},\\
+ q'(v)&=\phi(z(v))z'(v),\\
+ P'(v)&=\big[(1-r)+2(2r-1)q(v)\big]q'(v).\label{eq:derivative}
+\end{align}
+Define the nonnegative monitor $g(v)=|P'(v)|$. Its units are probability per unit variance. The absolute value is essential if $P$ is nonmonotone: otherwise opposite changes cancel.
+
+\paragraph{Connection to DDIM.} For an isolated final step from exact $p_v$, the DDIM map $x+v\ell_v(x)$ differs from the exact reverse flow by $v\ell_v(x)/2+O(v^2)$. The first-order boundary-displacement formula, evaluated at the clean boundary, gives
+\begin{equation}
+ \Delta_{\rm DDIM}(v)=\frac v2\int_{\partial\R}p_0 n^\top\ell_0\,\dd S+O(v^2)=-vP'(0)+O(v^2).
+\end{equation}
+This motivates monitoring probability dynamics but does not establish that $g$ predicts full-trajectory discretization error. The result is for small isolated terminal steps, with exact inputs; it does not predict the coarse-step sign transition.
+
+\section{Deriving the allocation rule}
+Let $0=u_0<u_1<\cdots<u_N=V$ be the ascending variance grid (the sampler uses it in reverse). The exact total variation of $P$ over interval $[u_i,u_{i+1}]$ is
+\[
+ L_i=\int_{u_i}^{u_{i+1}} |P'(v)|\,\dd v.
+\]
+Set $L=\int_0^V g(v)\,\dd v$. Since $\sum_i L_i=L$, we have $\max_i L_i\ge L/N$. If $L>0$, allocating equal variation $L_i=L/N$ achieves this lower bound. This is a minimax result for \emph{exact probability variation per step}, not numerical error.
+
+Define a normalized density and cumulative function
+\begin{equation}
+ \rho_P(v)=\frac{g(v)}{L},\qquad H_P(v)=\int_0^v\rho_P(t)\,\dd t.
+\end{equation}
+Then the ascending nodes are
+\begin{equation}\label{eq:grid}
+ u_i=H_P^{-1}(i/N),\quad i=0,\ldots,N,
+\end{equation}
+with a generalized inverse if needed, and the descending sampler nodes are $v_j=u_{N-j}$. Locally, $u_{i+1}-u_i\approx 1/(N\rho_P(u_i))$ where the density is positive and varies slowly. If $L=0$, use a baseline grid instead.
+
+\paragraph{Analytical cumulative variation.} For the project weights $r<1/3$, a stationary point can occur when
+\[
+ q_* = \frac{1-r}{2(1-2r)},\qquad
+ v_* = \frac{s^2}{2[\Phi^{-1}(q_*)]^2}-b.
+\]
+Only include it if $0<v_*<V$. Because $q'(v)<0$ for $s>0$, this is the only possible interior turning point. In its absence, $H_P(v)=|P(v)-P(0)|/|P(V)-P(0)|$ (if the denominator is nonzero). If it exists, the unnormalized cumulative variation is
+\[
+ L(v)=\begin{cases}
+ |P(v)-P(0)|,&v\le v_*,\\
+ |P(v_*)-P(0)|+|P(v)-P(v_*)|,&v>v_*.
+ \end{cases}
+\]
+Then $H_P(v)=L(v)/L(V)$. This avoids quadrature entirely; solve \eqref{eq:grid} by scalar bisection. In particular, a small net change in $P$ does not imply a small total variation.
+
+\section{Safeguarded probability allocation}
+The pure rule can leave huge gaps where $P'$ is small. Exact probability can be almost stationary even when the vector field is changing quickly or inward and outward fluxes cancel. Use a shifted-log baseline density
+\[
+ \rho_{\log}(v)=\frac{1}{(b+v)\log(1+V/b)},\qquad
+ H_{\log}(v)=\frac{\log(1+v/b)}{\log(1+V/b)}.
+\]
+For $0<\alpha\le1$, define
+\begin{equation}\label{eq:hybrid}
+ \rho_\alpha=(1-\alpha)\rho_P+\alpha\rho_{\log},\quad
+ H_\alpha=(1-\alpha)H_P+\alpha H_{\log}.
+\end{equation}
+Choose $u_i=H_\alpha^{-1}(i/N)$. Both densities integrate to one; $H_\alpha$ is strictly increasing. $\alpha=1$ is the ordinary log-total-variance grid, and $\alpha=0$ is the unsafeguarded rule. For $L=0$ fall back to $H_{\log}$ regardless of $\alpha$.
+
+The safeguard admits a relative-step bound. On each ascending interval,
+\begin{align}
+ \frac1N&=\int_{u_i}^{u_{i+1}}\rho_\alpha(v)\,\dd v\ge
+ \frac{\alpha}{\log(1+V/b)}\log\frac{b+u_{i+1}}{b+u_i},\\
+ \frac{u_{i+1}-u_i}{b+u_{i+1}}&\le1-\exp\left(-\frac{\log(1+V/b)}{\alpha N}\right).
+\end{align}
+This bound may be loose for small $\alpha$ or $N$; it prevents arbitrarily large shifted-log gaps relative to the stated bound, not all numerical instability.
+
+\paragraph{Distinction from earlier allocation.} The previous adjoint method minimized a surrogate of the form $\int G_{\rm error}(v)/\rho(v)\,\dd v$ (with a nonnegative error coefficient), giving $\rho\propto\sqrt{G_{\rm error}}$. Here we instead equalize $\int |P'|$ per step; no square root is needed for this objective. Neither equality of exact probability variation nor the safeguard proves optimality for Euler, DDIM or DPM. The new rule is sampler-independent and uses no pilot score evaluations.
+\section{Implementation steps}
+Use double precision. The grid construction is deterministic and independent of the terminal draws and score network.
+\begin{enumerate}
+ \item Read $r,s,b,V,N$ from the case metadata. Check that the means and covariances match Section 1, possibly after a rigid rotation or translation. Otherwise the closed-form probability is not justified.
+ \item Implement $q(v)$, $P(v)$ and $P'(v)$ using \eqref{eq:p} and \eqref{eq:derivative}. Check $P(0)$ against the analytical reference and compare $P'(v)$ with central finite differences at interior points. Use a normal survival function for $1-q$ when $q$ is close to one.
+ \item Compute $v_*$ if it exists and lies strictly inside $(0,V)$. Construct $H_P$ using the piecewise cumulative variation formula. As a cross-check, integrate $|P'|$ on a dense grid, preferably uniform in $\log(b+v)$ with the turning point inserted. If $L$ is numerically zero, use the log grid.
+ \item For a chosen $\alpha$, construct $H_\alpha$. For each $i=1,\ldots,N-1$, solve $H_\alpha(u_i)=i/N$ by bracketed bisection or Brent's method on $[0,V]$. Set $u_0=0,u_N=V$ explicitly. Reverse the array before calling the sampler.
+ \item Verify that nodes are finite, strictly ordered, have exact endpoints and satisfy $|H_\alpha(u_i)-i/N|<10^{-9}$ (illustrative numerical tolerance). Check the relative-step bound for $\alpha>0$ and the equality of variation increments for $\alpha=0$.
+ \item Pass the variance grid to Euler and to any other compatible solver. Convert to $\sqrt v$ only if the DDIM/DPM implementation expects noise standard deviations; preserve the existing zero-variance terminal update. Check actual score evaluations, not just number of nodes.
+\end{enumerate}
+\subsection*{Language-independent pseudocode}
+\begin{verbatim}
+make_grid(r, s, b, V, N, alpha):
+    P(v) = (1-r)*q(v)*(1-q(v)) + r*q(v)^2
+    q(v) = normal_cdf(s / sqrt(2*(b+v)))
+    turn = valid_interior_turning_point(r, s, b, V)
+    L(v) = abs(P(v)-P(0))
+    if turn exists and v > turn:
+        L(v) = abs(P(turn)-P(0)) + abs(P(v)-P(turn))
+    Hlog(v) = log1p(v/b) / log1p(V/b)
+    if L(V) is numerically zero:
+        H(v) = Hlog(v)
+    else:
+        H(v) = (1-alpha)*L(v)/L(V) + alpha*Hlog(v)
+    u = [0] + [root(H(v)-i/N, [0,V])
+               for i in 1,...,N-1] + [V]
+    return reverse(u)
+\end{verbatim}
+Use the stable probability expression in the pseudocode rather than the expanded polynomial if cancellation is a concern. No learned score, pilot trajectory or new random sample is needed to create the grid.
+
+\section{Experimental protocol}
+\paragraph{Development only.} Use the 12 development cases ($r\in\{0.02,0.08\}$, $s\in\{0.8,2.0\}$, three seeds). Retain the same terminal draws, score, sampler implementations and budgets as in the existing comparisons. Start with the following schedules:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Schedule & Ascending variance grid or monitor\\
+\midrule
+Uniform variance & $u_i=Vi/N$\\
+Quadratic variance & $u_i=V(i/N)^2$\\
+Log total variance & $u_i=b[(1+V/b)^{i/N}-1]$\\
+Pure probability & $H_P^{-1}(i/N)$\\
+Safeguarded probability & $H_\alpha^{-1}(i/N)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Suggested initial safeguard values are $\alpha\in\{0.25,0.5,0.75\}$, fixed across all development cells rather than optimized individually. These are proposed test settings, not theoretically privileged values. Use the existing step budgets, especially the low-budget regime; compare at equal total score evaluations within and across solvers. For multistage solvers count every evaluation, including any terminal evaluation or startup; no pilot evaluations are charged for this analytical grid.
+
+\paragraph{Outcome measures.} At every node $v_j$, record
+\[
+ \widehat P_N(v_j)=\frac1M\sum_{m=1}^M\mathbf 1\{x_{m,j}\in\R\},\qquad
+ \widehat\Delta_N(v_j)=\widehat P_N(v_j)-P(v_j).
+\]
+The primary outcome is absolute endpoint distortion $|\widehat\Delta_N(0)|$, with signed endpoint distortion reported as well. The ratio $\widehat P_N(v_j)/P(v_j)$ is supplementary. Intermediate errors are descriptive and cannot localize causal error to a step. Retain the project's global distribution-quality metric to detect tradeoffs. Record the maximum relative step, penultimate variance, score evaluations and wall time. Compare the penultimate variance with the small-step DDIM prediction $-v_{N-1}P'(0)$ only where the asymptotic regime is supported.
+
+\paragraph{Uncertainty.} For two schedules A and B using the same $M$ terminal points, set $D_m=\mathbf 1\{x^A_{m,0}\in\R\}-\mathbf 1\{x^B_{m,0}\in\R\}$. The paired difference in signed distortions is $\overline D$ with Monte Carlo standard error $\mathrm{sd}(D_m)/\sqrt M$. For differences in absolute distortion, use a paired bootstrap resampling terminal-point indices within each case; retain the exact benchmark $P(0)$. Report results by case and seed; zero observed crossings do not establish zero population distortion. Exact reference probability removes reference sampling error but not sampler Monte Carlo error.
+
+\paragraph{Decision rule.} Choose a single safeguard setting using development cases only (e.g. lowest mean absolute endpoint distortion at prespecified budgets, subject to no unacceptable global-quality degradation). Compare against log-total-variance, the strongest relevant existing baseline, and report failures as well as improvements. Freeze the schedule and all other settings before evaluation on the reserved cases. If extending to learned scores, use the same checkpoint for all grids and retain the exact target probability as benchmark.
+
+\section{What would the experiment establish?}
+The falsifiable hypothesis is that equalizing exact rare-region probability variation yields useful placement of steps at fixed computational budget. The experiment may show that probability dynamics are an informative monitor, or that solver error and conditioning dominate it. The rule does not guarantee lower endpoint distortion; it ignores cancellation, local numerical truncation error, subsequent error propagation and solver-specific parameterizations. For that reason, a negative result against the log grid is meaningful rather than a reason to tune the reserved cases. The theoretical contribution here is the exact connection between probability dynamics and boundary flux, plus the minimax equal-variation characterization of the grid, not a proof of numerical optimality.
+\end{document}

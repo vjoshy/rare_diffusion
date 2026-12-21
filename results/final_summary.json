@@ -1,0 +1,324 @@
+{
+  "git_head": "b18f6fa932c66515db8c084ee963f5b819890e1c",
+  "frozen_alpha": 0.75,
+  "primary_vs_logvar": {
+    "r=0.01,s=2.8,euler": [
+      -0.0014666666666666673,
+      -0.001783333333333333,
+      -0.0011500000000000006
+    ],
+    "r=0.01,s=2.8,ddim": [
+      -0.00026666666666666695,
+      -0.0004333333333333336,
+      -6.666666666666655e-05
+    ],
+    "r=0.01,s=2.8,dpm": [
+      -0.00018333208710499599,
+      -0.00026666666666666695,
+      4.999999999999999e-05
+    ],
+    "r=0.01,s=2.8,all": [
+      -0.0006388884734794434,
+      -0.0007555547247366641,
+      -0.0004666666562814306
+    ],
+    "r=0.04,s=1.4,euler": [
+      -3.3333333333332556e-05,
+      -0.00023333333333333542,
+      0.00018333333333333342
+    ],
+    "r=0.04,s=1.4,ddim": [
+      3.333333333333313e-05,
+      -0.00016666666666666682,
+      0.00022552845243560318
+    ],
+    "r=0.04,s=1.4,dpm": [
+      3.3333333333332556e-05,
+      -0.00018333333333333453,
+      0.0002333333333333331
+    ],
+    "r=0.04,s=1.4,all": [
+      1.1111111111111044e-05,
+      -9.746341370823793e-05,
+      0.0001222960704369641
+    ]
+  },
+  "primary_vs_quadratic": {
+    "r=0.01,s=2.8,euler": [
+      -0.0006500000000000008,
+      -0.0009670845172502539,
+      -0.0003166666355109578
+    ],
+    "r=0.01,s=2.8,ddim": [
+      0.0002666666666666666,
+      -8.333333333333311e-05,
+      0.0004666666666666673
+    ],
+    "r=0.01,s=2.8,dpm": [
+      0.00023333208710499582,
+      -0.00011667040535167793,
+      0.0005666642053657001
+    ],
+    "r=0.01,s=2.8,all": [
+      -5.000041540944612e-05,
+      -0.00028333418492269705,
+      0.00012222222222222184
+    ],
+    "r=0.04,s=1.4,euler": [
+      -0.010549999999999999,
+      -0.011383333333333334,
+      -0.009716666666666665
+    ],
+    "r=0.04,s=1.4,ddim": [
+      -2.4471547564397626e-05,
+      -0.0008001951220224435,
+      0.0006181138155827558
+    ],
+    "r=0.04,s=1.4,dpm": [
+      0.00020886178576893662,
+      -0.0005411382142310629,
+      0.0006500000000000007
+    ],
+    "r=0.04,s=1.4,all": [
+      -0.003455203253931821,
+      -0.003999304204293124,
+      -0.0030444444444444447
+    ]
+  },
+  "predictions": [
+    {
+      "prediction": "P1",
+      "case": "r=0.04, s=1.4",
+      "sampler": "euler",
+      "statistic": "cells with measured < 0 and z < -2 (or non-finite)",
+      "rule": "= 0",
+      "value": 0.0,
+      "pass": true
+    },
+    {
+      "prediction": "P1",
+      "case": "r=0.01, s=2.8",
+      "sampler": "euler",
+      "statistic": "cells with measured < 0 and z < -2 (or non-finite)",
+      "rule": "= 0",
+      "value": 0.0,
+      "pass": true
+    },
+    {
+      "prediction": "P2",
+      "case": "r=0.04, s=1.4",
+      "sampler": "euler",
+      "statistic": "cells with measured - pred_width in [-0.010, 0.035]",
+      "rule": ">= 46 of 48",
+      "value": 48.0,
+      "pass": true
+    },
+    {
+      "prediction": "P3",
+      "case": "r=0.01, s=2.8",
+      "sampler": "euler",
+      "statistic": "cells (N <= 16) with measured > pred_width + 2 SE",
+      "rule": ">= 18 of 36",
+      "value": 36.0,
+      "pass": true
+    },
+    {
+      "prediction": "P4",
+      "case": "r=0.04, s=1.4",
+      "sampler": "ddim",
+      "statistic": "cells with |measured - pred_last| <= 0.02",
+      "rule": ">= 46 of 48",
+      "value": 48.0,
+      "pass": true
+    },
+    {
+      "prediction": "P4",
+      "case": "r=0.04, s=1.4",
+      "sampler": "dpm",
+      "statistic": "cells with |measured - pred_last| <= 0.02",
+      "rule": ">= 46 of 48",
+      "value": 48.0,
+      "pass": true
+    },
+    {
+      "prediction": "P4",
+      "case": "r=0.01, s=2.8",
+      "sampler": "ddim",
+      "statistic": "cells with |measured - pred_last| <= 0.01",
+      "rule": ">= 46 of 48",
+      "value": 48.0,
+      "pass": true
+    },
+    {
+      "prediction": "P4",
+      "case": "r=0.01, s=2.8",
+      "sampler": "dpm",
+      "statistic": "cells with |measured - pred_last| <= 0.01",
+      "rule": ">= 46 of 48",
+      "value": 48.0,
+      "pass": true
+    },
+    {
+      "prediction": "P5",
+      "case": "r=0.01, s=2.8",
+      "sampler": "ddim",
+      "statistic": "cells with |measured| > 0.002 (max |measured| = 0.0020)",
+      "rule": "= 0 of 27",
+      "value": 0.0,
+      "pass": true
+    },
+    {
+      "prediction": "P5",
+      "case": "r=0.01, s=2.8",
+      "sampler": "dpm",
+      "statistic": "cells with |measured| > 0.002 (max |measured| = 0.0010)",
+      "rule": "= 0 of 27",
+      "value": 0.0,
+      "pass": true
+    },
+    {
+      "prediction": "P6a",
+      "case": "r=0.04, s=1.4",
+      "sampler": "euler",
+      "statistic": "primary -0.00003 [-0.00023, +0.00018]: CI lower bound",
+      "rule": "<= 0",
+      "value": -0.00023333333333333542,
+      "pass": true
+    },
+    {
+      "prediction": "P6a",
+      "case": "r=0.04, s=1.4",
+      "sampler": "ddim",
+      "statistic": "primary +0.00003 [-0.00017, +0.00023]: CI lower bound",
+      "rule": "<= 0",
+      "value": -0.00016666666666666682,
+      "pass": true
+    },
+    {
+      "prediction": "P6a",
+      "case": "r=0.04, s=1.4",
+      "sampler": "dpm",
+      "statistic": "primary +0.00003 [-0.00018, +0.00023]: CI lower bound",
+      "rule": "<= 0",
+      "value": -0.00018333333333333453,
+      "pass": true
+    },
+    {
+      "prediction": "P6a",
+      "case": "r=0.01, s=2.8",
+      "sampler": "euler",
+      "statistic": "primary -0.00147 [-0.00178, -0.00115]: CI lower bound",
+      "rule": "<= 0",
+      "value": -0.001783333333333333,
+      "pass": true
+    },
+    {
+      "prediction": "P6a",
+      "case": "r=0.01, s=2.8",
+      "sampler": "ddim",
+      "statistic": "primary -0.00027 [-0.00043, -0.00007]: CI lower bound",
+      "rule": "<= 0",
+      "value": -0.0004333333333333336,
+      "pass": true
+    },
+    {
+      "prediction": "P6a",
+      "case": "r=0.01, s=2.8",
+      "sampler": "dpm",
+      "statistic": "primary -0.00018 [-0.00027, +0.00005]: CI lower bound",
+      "rule": "<= 0",
+      "value": -0.00026666666666666695,
+      "pass": true
+    },
+    {
+      "prediction": "P6b",
+      "case": "r=0.04, s=1.4",
+      "sampler": "euler",
+      "statistic": "primary -0.00003 [-0.00023, +0.00018]: CI upper bound",
+      "rule": "< 0",
+      "value": 0.00018333333333333342,
+      "pass": false
+    },
+    {
+      "prediction": "P6c",
+      "case": "r=0.01, s=2.8",
+      "sampler": "euler",
+      "statistic": "primary -0.00147 [-0.00178, -0.00115]: CI contains 0",
+      "rule": "lo <= 0 <= hi",
+      "value": -0.0014666666666666673,
+      "pass": false
+    },
+    {
+      "prediction": "P6c",
+      "case": "r=0.01, s=2.8",
+      "sampler": "ddim",
+      "statistic": "primary -0.00027 [-0.00043, -0.00007]: CI contains 0",
+      "rule": "lo <= 0 <= hi",
+      "value": -0.00026666666666666695,
+      "pass": false
+    },
+    {
+      "prediction": "P6c",
+      "case": "r=0.01, s=2.8",
+      "sampler": "dpm",
+      "statistic": "primary -0.00018 [-0.00027, +0.00005]: CI contains 0",
+      "rule": "lo <= 0 <= hi",
+      "value": -0.00018333208710499599,
+      "pass": true
+    },
+    {
+      "prediction": "P7a",
+      "case": "r=0.04, s=1.4",
+      "sampler": "all",
+      "statistic": "mean energy excess: frozen 0.009639 vs logvar 0.009198 (+4.8%)",
+      "rule": "<= logvar + 10%",
+      "value": 0.04798558647871887,
+      "pass": true
+    },
+    {
+      "prediction": "P7a",
+      "case": "r=0.04, s=1.4",
+      "sampler": "all",
+      "statistic": "mean mmd excess: frozen 0.013345 vs logvar 0.012614 (+5.8%)",
+      "rule": "<= logvar + 10%",
+      "value": 0.05798919903696742,
+      "pass": true
+    },
+    {
+      "prediction": "P7a",
+      "case": "r=0.01, s=2.8",
+      "sampler": "all",
+      "statistic": "mean energy excess: frozen 0.013150 vs logvar 0.010770 (+22.1%)",
+      "rule": "<= logvar + 10%",
+      "value": 0.22094940536864915,
+      "pass": false
+    },
+    {
+      "prediction": "P7a",
+      "case": "r=0.01, s=2.8",
+      "sampler": "all",
+      "statistic": "mean mmd excess: frozen 0.021665 vs logvar 0.016466 (+31.6%)",
+      "rule": "<= logvar + 10%",
+      "value": 0.3157404680607172,
+      "pass": false
+    },
+    {
+      "prediction": "P7b",
+      "case": "r=0.04, s=1.4",
+      "sampler": "euler",
+      "statistic": "mean energy excess: frozen 0.015628 vs logvar 0.015210",
+      "rule": "frozen > logvar",
+      "value": 0.00041790127552772914,
+      "pass": true
+    },
+    {
+      "prediction": "P7c",
+      "case": "both",
+      "sampler": "rk4 anchor",
+      "statistic": "files with anchor energy and MMD below the floor 95th percentile",
+      "rule": "= 6 of 6",
+      "value": 6.0,
+      "pass": true
+    }
+  ]
+}

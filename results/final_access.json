@@ -1,0 +1,17 @@
+[
+  {
+    "time": "2026-12-18T12:15:46",
+    "git_head": "810c52aa11c15285968a9a40073925889346779c",
+    "what": "e10 core: exact score"
+  },
+  {
+    "time": "2026-12-18T12:21:28",
+    "git_head": "b18f6fa932c66515db8c084ee963f5b819890e1c",
+    "what": "e10 core: exact score"
+  },
+  {
+    "time": "2026-12-18T12:35:41",
+    "git_head": "0a1a7294c42a9bb6890e6e7e65c8be6aaad16efe",
+    "what": "e10 secondary: learned score"
+  }
+]
