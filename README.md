@@ -1,82 +1,125 @@
-# Project 03 starter: do fast diffusion samplers lose rare outcomes?
+# Sampling rare events in diffusion models
 
-## Question
-A generative model may represent a rare kind of example correctly, yet a fast sampling procedure may produce that kind too often or too rarely. Is the error caused by how rare it is, how close it is to other kinds, or where the sampler spends its steps?
+STAT 940 final project. Axel Han, Vinay Joshy, William Kim, Levi Prost.
 
-Real images make these explanations hard to separate. Here, points come from a known two-dimensional distribution, so its correct score is available. The score tells the sampler which direction increases probability. Using the exact score first lets you study numerical sampling error without confusing it with a poorly trained network.
+This folder contains the code, data and saved results behind our report.
 
-## Shared data
-Each distribution is a mixture of three circular Gaussians, with standard deviation 0.35. Two components are common; the third has small mixture weight. Development cases cross rare weights 2% and 8% with separations 0.8 and 2.0, using seeds 940–942. Final cases use weight/separation pairs (4%, 1.4) and (1%, 2.8), again with three seeds. All 18 cases are fixed and shared across groups.
+## What the project asks
 
-Each file includes 6,000 clean training points, 50,000 independent reference points and 5,000 fixed starting points for sampling. It also includes exact distribution parameters. The starting distribution is sampled exactly after adding Gaussian variance 16; it is not approximated by one large Gaussian. Development and final cases use independent random streams.
+Diffusion models generate samples in many small steps. Taking fewer steps is faster, but does it make rare outcomes appear too often or too rarely?
 
-A generated point has no observed latent component label. The starter therefore measures a concrete event: the point is closest to the rare component's mean. **This event's probability is not generally the rare component's mixture weight**, especially when components overlap. We estimate its correct probability from the reference points. State this distinction in your report.
+We study this on two-dimensional mixtures of three Gaussians, where one component is rare. The exact score and the exact probability of the rare region are both known, so we can measure sampling error without a trained network getting in the way. We then repeat the comparison with trained networks.
 
-## First afternoon
-Use Python 3.11 or later. In Colab, upload and unzip this entire package, then change into its directory.
+What we found:
 
-    pip install -r requirements.txt
-    python -m src.check_data
-    python -m src.starter --quick
-    python -m src.starter --steps 8 16 32
-    python -m src.starter --steps 8 16 32 --schedule quadratic --output results/quadratic.json
+- **Euler produces too many rare outcomes.** It leaves the common components too wide, and they spill into the rare region.
+- **DDIM and DPM-Solver++ make much smaller errors**, set mainly by their last step.
+- **Our own step-placement rule helped slightly in development, but not reliably on held-out cases.** Where it did help, overall sample quality got worse.
+- **Using a trained network instead of the exact score did not change these conclusions.**
 
-The starter follows a deterministic probability-flow ordinary differential equation from Gaussian noise variance 16 down to zero. Its derivative is minus one-half the score. Explicit Euler integration is deliberately simple: it uses the current direction to take each step. The supplied formula and code are a bridge from the course's diffusion models; no stochastic-calculus derivation is required.
+## Setup
 
-The two schedules use identical numbers of score evaluations. The quadratic schedule spends more of its steps at small noise variance; it is a comparison, not a promised improvement. All schedules reuse the same starting points. The output includes rare-region frequency, reference and generated Wilson intervals, and basic overall mean/covariance errors. Intervals concern sampling variation; they are not numerical-error bounds. The starter does not provide an interval for the paired difference between schedules.
-
-## Your research work
-The starter comparison alone is insufficient. State one explanation of when rare-region error becomes large, and design a controlled experiment distinguishing it from another explanation. For example, change rare weight while holding geometry fixed, then change geometry while holding weight fixed. A result based only on plots of error against step count does not isolate a mechanism.
-
-Develop a step-allocation rule, an error diagnostic, or a supported condition under which faster sampling is safe or fails. Compare methods at the same total number of score evaluations, including extra calls used to choose steps. If pilot samples or reference data inform a schedule, account for that information and its cost. Include at least one overall distribution-quality measure beyond rare frequency; a sampler could hit the target rare frequency while distorting everything else. The supplied mean/covariance errors are only basic checks, not a complete distance between distributions.
-
-After establishing a result with the exact score, train a small noise-conditioned network on the supplied training points and repeat a limited comparison using its learned score. For additive variance v, generate noisy inputs x+sqrt(v)*epsilon and use target -epsilon/sqrt(v) for denoising-score training, with v bounded away from zero. Define how your network handles the smallest variance and keep the same trained network across sampler comparisons. This extension tests whether model error changes your conclusion; it need not reproduce a large image diffusion model.
-
-Freeze your claim, method and settings before using final-case outcomes. Use all three seeds, report Monte Carlo uncertainty, and include a condition that could contradict your claim. A credible limitation or failure boundary is acceptable. Small apparent rare-frequency errors may simply be within sampling noise; quantify that instead of claiming success from a visually close plot.
-
-## Background
-Song et al. (2021), *Score-Based Generative Modeling through Stochastic Differential Equations*, for score models and the probability-flow ODE. Course connection: diffusion models, Gaussian noise and numerical sampling. The ODE bridge is provided in this package.
-
-Code and synthetic data were created for this course; see `LICENSE.txt`.
-
-
-
-<!-- 
-The following is from the professor's project requirements:
-
-## The question
-
-When we reduce the number of sampling steps in a diffusion model, do uncommon outcomes become overrepresented or underrepresented, and can we explain when that happens?
-Why it matters
-
-A sampler may look accurate on average while producing too few examples in a small part of the distribution. We need to distinguish error caused by the sampling steps from error caused by the learned model.
-
-## Your shared starting point
-
-The ZIP contains two-dimensional Gaussian mixtures with known component weights, fixed reference samples and noisy starting samples. Here “rare” means a low-weight mixture component, not simply a point far into a tail. The exact score—the gradient of the log density—is supplied, together with a small deterministic sampler.
-
-Start with the exact score. Compare coarse and fine step schedules from the same noisy starting points. This removes learned-model error from the first experiment. Use the supplied reference samples to define the probability of a fixed region around the rare component; with overlapping components, that probability is not the same as its mixture weight.
-
-##Download data and starter code (ZIP)
+You need Python 3.11 or later. No GPU is required. Run every command from this folder.
 
 ```
 python -m pip install -r requirements.txt
+python -m src.check_data
 python -m src.starter --quick
 ```
 
+The last two commands take a few seconds and confirm that the data and installation work.
 
-Unzip first and run these commands inside the project folder. Read README.md for the full experiment, data permissions and reserved condition. The quick run checks setup; it is not the final experiment.
+We used Python 3.13.15 with NumPy 2.5.4, SciPy 1.18.1, pandas 3.1.1, Matplotlib 3.11.2 and PyTorch 2.14.1.
 
-### Turn the starting experiment into research
+## What the "e" numbers mean
 
-    1. Choose one explanation for a sampling error: component rarity, geometric separation or where the steps are placed. Design a comparison that changes this factor while controlling the others.
-    
-    2. Develop a diagnostic, a step-allocation rule, or a carefully stated condition under which an existing sampler distorts the rare region. Compare methods at the same number of score evaluations; count extra work in adaptive methods.
+We numbered our experiments E1 to E10 while working. The numbers appear in some file names, such as `e9_decompose.py`, and in the code comments. They are not used in the report.
 
-    3. Measure rare-region probability with sampling uncertainty and include an overall distribution-quality measure. Check that apparent improvement is larger than ordinary Monte Carlo variation. Repeat the key comparison using the supplied seeds.
-    
-    4. After the exact-score experiment, train a small score network using training data only and repeat one decisive comparison with the same fixed checkpoint. Freeze your choices before evaluating the reserved mixture condition. Explain separately what discretization and score-learning errors contribute.
+| Number | Experiment | Script in `src/` |
+|---|---|---|
+| E1 | First look at how error changes with the number of steps | `sweep.py` |
+| E2 | Check that an early reference solution was accurate enough | `anchor_verify.py` |
+| E3 | What causes the error | `mechanism.py` |
+| E4 | Comparing step schedules and choosing alpha | `prob_alloc_experiment.py`, `freeze_alpha.py` |
+| E5 | Overall sample quality | `quality.py` |
+| E6 | Predictions for the held-out cases | `e6_predictions.py` |
+| E7 | Training the networks | `score_net.py` |
+| E8 | Repeating the comparison with the trained networks | `e8_learned.py` |
+| E9 | Separating sampling error from learning error | `e9_decompose.py` |
+| E10 | Held-out evaluation | `e10_final.py` |
 
-### What your report must establish
+## Looking at the results without rerunning anything
 
-Establish and challenge an explanation of a rare-outcome error. A histogram for several step counts is not sufficient. Your report should explain which factor causes the effect, whether a proposed diagnostic or schedule helps at equal cost, and where the conclusion stops applying. -->
+All results are already saved in `results/`. This table shows where each figure and table in the report comes from.
+
+| In the report | Saved in `results/` | Made by |
+|---|---|---|
+| Figure: error by sampler, mixture and number of steps | `prob_alloc_main.png` | `report_figures` |
+| Figure: discretization error and learning error | `e9_decomposition.png` | `e9_decompose` |
+| Figure: measured against predicted error | `mech_collapse_main.png` | `mechanism` |
+| Figures: rarity, separation and step placement | `mech_rarity.png`, `mech_separation.png`, `mech_bands.png` | `mechanism` |
+| Table: development results at equal cost | `prob_alloc_runs.csv`, `quality_runs.csv` | `prob_alloc_experiment`, `quality` |
+| Table: choosing alpha | `frozen_settings.json` | `freeze_alpha` |
+| Table: agreement between predicted and measured error | `mechanism_runs.csv` | `mechanism` |
+| Table: held-out results | `final_runs.csv`, `final_summary.json`, `e6_predictions.csv` | `e10_final`, `e6_predictions` |
+| Table: held-out checks | `final_predictions.csv` | `e10_final` |
+
+## Rerunning the experiments
+
+The full sequence takes about 50 minutes on a 10-core Apple M5 laptop. Run the steps in this order, because later steps read earlier output.
+
+| Step | Command | What it does | Time |
+|---|---|---|---|
+| 1 | `python -m src.mechanism` | Tests what causes the error, by varying rarity, separation and step placement one at a time | 6 min |
+| 2 | `python -m src.prob_alloc_experiment` | Compares step schedules at equal cost | 4 min |
+| 3 | `python -m src.report_figures` | Draws the main comparison figure | 3 s |
+| 4 | `python -m src.quality` | Measures overall sample quality | 15 min |
+| 5 | `python -m src.e6_predictions` | Computes the predictions for the held-out cases | 8 s |
+| 6 | `python -m src.score_net` | Trains one network for each development case | 7 min |
+| 7 | `python -m src.e8_learned` | Repeats the comparison with the trained networks | 6 min |
+| 8 | `python -m src.e9_decompose` | Separates sampling error from learning error | 10 s |
+| 9 | `python -m src.e10_final` | Evaluates the held-out cases with the exact score | 3 min |
+| 10 | `python -m src.score_net --final` | Trains one network for each held-out case | 4 min |
+| 11 | `python -m src.e10_final --learned` | Evaluates the held-out cases with the trained networks | 4 min |
+
+Steps 1, 4, 6, 7, 9, 10 and 11 run in parallel. Add `--workers 4`, for example, to use fewer processes. To skip training, leave out steps 6 and 10; the trained networks are in `results/score_nets/`.
+
+Two things to know:
+
+- **Choosing alpha is not in the list.** `python -m src.freeze_alpha` made that choice after step 2. It now stops with a message, because it will not overwrite the saved settings. This is intended.
+- **Step 9 checks the frozen files first.** It stops if any of them has been edited, so please do not change them. Git must be installed, but this folder does not need to be a Git repository.
+
+### Random seeds
+
+Every random draw is seeded in the code. The supplied cases use seeds 940, 941 and 942, and each network is trained with the seed of its case.
+
+## How the held-out cases were protected
+
+The data has 12 development cases and 6 held-out cases. The held-out cases have rare weight 0.04 with separation 1.4, and rare weight 0.01 with separation 2.8.
+
+We made every choice on the development cases and wrote down our expected outcomes before evaluating the held-out ones. The record is in `results/`:
+
+- `frozen_settings.json`: the chosen settings, with fingerprints of the code
+- `e6_preregistration.md`: the expected outcomes and pass/fail rules
+- `final_access.json`: when the held-out evaluation was run
+- `final_errata.md`: a bug found after the first evaluation
+
+In the corrected evaluation, 21 of 26 checks passed.
+
+## What is in the folder
+
+| Path | Contents |
+|---|---|
+| `data/` | The 18 supplied mixtures |
+| `results/` | Saved tables, figures, trained networks and the held-out record |
+| `src/samplers.py` | Euler, DDIM, DPM-Solver++ and the high-accuracy reference solver |
+| `src/prob_alloc.py` | Exact rare-region probability and our step-placement rule |
+| `src/score_net.py` | The network and its training |
+| `src/starter.py`, `src/check_data.py`, `src/generate_data.py` | Course starter code: exact score, data checks and data generation |
+| `src/sweep.py`, `src/anchor_verify.py`, `src/fig_geometry.py` | Early checks and an illustration, not needed for the report |
+
+The other scripts in `src/` are the steps listed above. Each one begins with a description of its method, settings and outputs.
+
+## Credits
+
+The data and starter code were provided by the course; see `LICENSE.txt`. The use of AI tools is disclosed in the report.
