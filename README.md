@@ -122,4 +122,6 @@ The other scripts in `src/` are the steps listed above. Each one begins with a d
 
 ## Credits
 
-The data and starter code were provided by the course; see `LICENSE.txt`. The use of AI tools is disclosed in the report.
+The data and starter code were provided by the course; see `LICENSE.txt`.
+
+We used Claude Opus 5.5, an AI model made by Anthropic, to help write and structure the code and the experiments. The report gives the full disclosure of how we used AI tools.
